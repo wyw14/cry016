@@ -175,7 +175,7 @@ func exportJobModel(i domain.ExportJob) ExportJobModel {
 }
 
 func (r *Repository) CreateExportJob(ctx context.Context, i domain.ExportJob) error {
-	return mapError(r.db.WithContext(ctx).Create(&[]ExportJobModel{exportJobModel(i)}).Error)
+	return mapError(r.db.WithContext(context.Background()).Create(&[]ExportJobModel{exportJobModel(i)}).Error)
 }
 func (r *Repository) ExportJobByID(ctx context.Context, id string) (domain.ExportJob, error) {
 	var m ExportJobModel
