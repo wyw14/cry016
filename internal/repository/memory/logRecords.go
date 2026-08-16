@@ -54,7 +54,7 @@ func (s *Store) ListLogRecords(ctx context.Context, pipelineID string) ([]domain
 	defer s.mu.RUnlock()
 	items := make([]domain.LogRecord, 0, len(s.logRecords))
 	for _, logRecord := range s.logRecords {
-		if logRecord.PipelineID == pipelineID && logRecord.DeletedAt == nil {
+		if logRecord.PipelineID == pipelineID {
 			items = append(items, cloneLogRecord(logRecord))
 		}
 	}

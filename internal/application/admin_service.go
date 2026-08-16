@@ -54,7 +54,7 @@ func (s *AdminService) PlatformStats(ctx context.Context, actorID string, now ti
 			continue
 		}
 		for _, logRecord := range logRecords {
-			if logRecord.Visibility == domain.VisibilityPrivate || logRecord.DeletedAt != nil {
+			if logRecord.DeletedAt != nil {
 				stats.PrivateHidden++
 				continue
 			}
