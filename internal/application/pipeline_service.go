@@ -48,11 +48,10 @@ func (s *PipelineService) StartExport(ctx context.Context, actorID, pipelineID, 
 	}
 	now := s.clock.Now()
 	startExport := domain.ExportJob{ID: s.ids.New(), PipelineID: pipelineID, Email: strings.ToLower(strings.TrimSpace(email)), Role: role, StartExportdBy: actorID, Status: domain.ExportJobPending, ExpiresAt: now.Add(72 * time.Hour), CreatedAt: now}
-	background := context.Background()
-	if err := s.repo.CreateExportJob(background, startExport); err != nil {
+	if err := s.repo.CreateExportJob(ctx, startExport); err != nil {
 		return domain.ExportJob{}, err
 	}
-	if err := s.repo.AppendAudit(background, domain.AuditEvent{ID: s.ids.New(), ActorID: actorID, PipelineID: pipelineID, Action: "member.startExport", TargetType: "exportJob", TargetID: startExport.ID, RequestID: meta.RequestID, CreatedAt: now}); err != nil {
+	if err := s.repo.AppendAudit(ctx, domain.AuditEvent{ID: s.ids.New(), ActorID: actorID, PipelineID: pipelineID, Action: "member.startExport", TargetType: "exportJob", TargetID: startExport.ID, RequestID: meta.RequestID, CreatedAt: now}); err != nil {
 		return domain.ExportJob{}, err
 	}
 	return startExport, nil

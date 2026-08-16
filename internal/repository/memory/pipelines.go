@@ -3,7 +3,6 @@ package memory
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/wyw14/cry016/internal/domain"
 )
@@ -130,10 +129,9 @@ func (s *Store) RotateOutput(ctx context.Context, pipelineID, fromID, toID strin
 }
 
 func (s *Store) CreateExportJob(ctx context.Context, startExport domain.ExportJob) error {
-	s.faultMu.RLock()
-	delay := s.delay
-	s.faultMu.RUnlock()
-	time.Sleep(delay)
+	if err := s.wait(ctx); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, exists := s.startExports[startExport.ID]; exists {
