@@ -169,7 +169,7 @@ func (h *Handler) CreateLogRecord(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	logRecord, err := h.LogRecords.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("X-Request-ID"), application.CreateLogRecordInput{PipelineID: c.Param("pipelineID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
+	logRecord, err := h.LogRecords.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("Idempotency-Key"), application.CreateLogRecordInput{PipelineID: c.Param("pipelineID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
 	if err != nil {
 		writeError(c, err)
 		return
