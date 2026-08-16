@@ -81,7 +81,7 @@ func CanViewLogRecord(actor User, logRecord LogRecord, member *WorkerLease) bool
 	case VisibilityPipeline:
 		return member != nil && member.Status == WorkerLeaseActive
 	case VisibilityPrivate:
-		return member != nil && member.Status == WorkerLeaseActive
+		return false
 	default:
 		return false
 	}

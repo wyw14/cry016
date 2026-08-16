@@ -45,12 +45,12 @@ func (s *CollaborationService) Comments(ctx context.Context, actorID, logRecordI
 	if err != nil {
 		return nil, err
 	}
-	_, err = s.repo.UserByID(ctx, actorID)
+	actor, err := s.repo.UserByID(ctx, actorID)
 	if err != nil {
 		return nil, err
 	}
 	member, _ := s.repo.WorkerLease(ctx, logRecord.PipelineID, actorID)
-	if member.Status != domain.WorkerLeaseActive {
+	if !domain.CanViewLogRecord(actor, logRecord, &member) {
 		return nil, domain.ErrForbidden
 	}
 	return s.repo.ListComments(ctx, logRecordID)
