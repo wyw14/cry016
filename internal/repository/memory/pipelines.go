@@ -63,12 +63,6 @@ func (s *Store) UpsertWorkerLease(ctx context.Context, member domain.WorkerLease
 	if err := checkContext(ctx); err != nil {
 		return err
 	}
-	s.faultMu.RLock()
-	fail := s.failOwnershipChange
-	s.faultMu.RUnlock()
-	if fail && member.Role == domain.RoleOwner {
-		return errors.New("simulated workerLease update failure")
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.members[member.PipelineID] == nil {
@@ -122,13 +116,13 @@ func (s *Store) RotateOutput(ctx context.Context, pipelineID, fromID, toID strin
 	if !fromOK || !toOK || ws.OwnerID != fromID {
 		return domain.ErrInvalidTransition
 	}
-	ws.OwnerID = toID
-	s.pipelines[pipelineID] = ws
 	if fail {
 		return errors.New("simulated transaction failure")
 	}
+	ws.OwnerID = toID
 	from.Role = domain.RoleAdmin
 	to.Role = domain.RoleOwner
+	s.pipelines[pipelineID] = ws
 	s.members[pipelineID][fromID] = from
 	s.members[pipelineID][toID] = to
 	return nil

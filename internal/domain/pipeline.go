@@ -67,5 +67,8 @@ func ValidateTransfer(owner WorkerLease, target WorkerLease) error {
 	if owner.Status != WorkerLeaseActive || owner.Role != RoleOwner {
 		return ErrForbidden
 	}
+	if target.Status != WorkerLeaseActive || target.Role == RoleVisitor {
+		return ErrInvalidTransition
+	}
 	return nil
 }
