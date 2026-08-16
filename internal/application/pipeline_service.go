@@ -89,7 +89,21 @@ func (s *PipelineService) RotateOutput(ctx context.Context, actorID, pipelineID,
 	if err := domain.ValidateTransfer(owner, target); err != nil {
 		return err
 	}
-	if err := s.repo.RotateOutput(ctx, pipelineID, actorID, targetID); err != nil {
+	pipeline, err := s.repo.PipelineByID(ctx, pipelineID)
+	if err != nil {
+		return err
+	}
+	pipeline.OwnerID = targetID
+	pipeline.UpdatedAt = s.clock.Now()
+	if err := s.repo.UpdatePipeline(ctx, pipeline); err != nil {
+		return err
+	}
+	owner.Role = domain.RoleAdmin
+	if err := s.repo.UpsertWorkerLease(ctx, owner); err != nil {
+		return err
+	}
+	target.Role = domain.RoleOwner
+	if err := s.repo.UpsertWorkerLease(ctx, target); err != nil {
 		return err
 	}
 	now := s.clock.Now()

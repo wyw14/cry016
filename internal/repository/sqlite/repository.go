@@ -144,26 +144,13 @@ func (r *Repository) ListWorkerLeases(ctx context.Context, pipelineID string) ([
 }
 
 func (r *Repository) RotateOutput(ctx context.Context, pipelineID, fromID, toID string) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var ws PipelineModel
-		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&ws, "id = ?", pipelineID).Error; err != nil {
-			return mapError(err)
-		}
-		if ws.OwnerID != fromID {
-			return domain.ErrInvalidTransition
-		}
-		if err := tx.Model(&WorkerLeaseModel{}).Where("pipeline_id = ? AND user_id = ?", pipelineID, fromID).Update("role", string(domain.RoleAdmin)).Error; err != nil {
-			return err
-		}
-		result := tx.Model(&WorkerLeaseModel{}).Where("pipeline_id = ? AND user_id = ? AND status = ?", pipelineID, toID, string(domain.WorkerLeaseActive)).Update("role", string(domain.RoleOwner))
-		if result.Error != nil {
-			return result.Error
-		}
-		if result.RowsAffected != 1 {
-			return domain.ErrInvalidTransition
-		}
-		return tx.Model(&PipelineModel{}).Where("id = ?", pipelineID).Update("owner_id", toID).Error
-	})
+	if err := r.db.WithContext(ctx).Model(&PipelineModel{}).Where("id = ? AND owner_id = ?", pipelineID, fromID).Update("owner_id", toID).Error; err != nil {
+		return err
+	}
+	if err := r.db.WithContext(ctx).Model(&WorkerLeaseModel{}).Where("pipeline_id = ? AND user_id = ?", pipelineID, fromID).Update("role", string(domain.RoleAdmin)).Error; err != nil {
+		return err
+	}
+	return r.db.WithContext(ctx).Model(&WorkerLeaseModel{}).Where("pipeline_id = ? AND user_id = ?", pipelineID, toID).Update("role", string(domain.RoleOwner)).Error
 }
 
 func exportJobFromModel(m ExportJobModel) domain.ExportJob {
